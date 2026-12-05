@@ -1,202 +1,206 @@
-# Sistema Avanzado de Trading y Análisis de Opciones sobre SPY
+<div align="center">
 
-Sistema completo de análisis y trading de opciones sobre SPY (SPDR S&P 500 ETF Trust) para ingeniería financiera cuantitativa y trading algorítmico profesional.
+# Opciones sobre SPY: volatilidad implícita, griegas y straddle con cobertura delta
 
-## Descripción del Proyecto
+**Black-Scholes propio conectado a Interactive Brokers: volatilidad implícita ATM del 13 % a un mes, long straddle ATM de 23,83 $ con puntos muertos a −3,4 % y +3,5 % y comparación de la versión expuesta frente a la cubierta en delta**
 
-Este proyecto está compuesto por **dos notebooks principales**:
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-notebooks-F37626?logo=jupyter&logoColor=white)
+![Estado](https://img.shields.io/badge/estado-entregado-2B6CB0)
 
-1. **`EJERCICIO_MIAX_2025.ipynb`**: Notebook del profesor con la implementación base
-   - Conexión a Interactive Brokers
-   - Implementación de Black-Scholes
-   - Cálculo de griegas y volatilidad implícita
-   - Visualización de volatility smiles y surfaces
+Máster MIAX · Derivados · Enero 2026<br>
+Óscar Romero Quincoces
 
-2. **`notebook_final.ipynb`**: **Notebook final con toda la información completa y actualizada**
-   - **TODA LA INFORMACIÓN FINAL** está en este notebook
-   - Versión completa de todos los objetivos
-   - Construcción y análisis de Long Straddle
-   - Delta-hedging profesional
-   - Backtesting completo de estrategias
-   - Análisis exhaustivo de P&L histórico
-   - Simulación de ejecuciones (Combo vs Patas Sueltas)
-   - Análisis de riesgo de legging
-   - Reflexión técnica SPY vs SPX
+[**Notebook final**](notebook_final.ipynb) · [Notebook base de clase](EJERCICIO_MIAX_2025.ipynb)
 
-El código del profesor está **PRESERVADO COMPLETAMENTE** y el código nuevo **REUTILIZA** todas las funciones existentes manteniendo la nomenclatura original.
+</div>
+
+> **EN** — SPY options toolkit on top of Interactive Brokers (with a yfinance fallback): own Black-Scholes pricing, Greeks, implied volatility by bisection, smiles and surfaces.
+> Builds a 30-day ATM long straddle ($23.83, break-evens at −3.4 % / +3.5 %), delta-hedges it daily with SPY and studies legging risk and SPY vs SPX.
 
 ---
 
-## Estructura del Notebook Final
+<p align="center"><img src="images/straddle_payoff.png" width="90%" alt="Payoff del long straddle sobre SPY"></p>
+<p align="center"><sub>Payoff al vencimiento del long straddle ATM (strike 695 $, SPY a 694,52 $): pérdida máxima igual a la prima y puntos muertos en 671,17 $ y 718,83 $.</sub></p>
 
-El `notebook_final.ipynb` implementa todos los objetivos principales y contiene **toda la información final**:
+## En una frase
 
-1. **Construcción de Long Straddle sobre SPY**
-   - Funciones para construir straddles ATM
-   - Análisis de sensibilidad a diferentes strikes
-   - Visualización de payoffs
+> A partir del notebook de clase (conexión a IB, Black-Scholes, griegas y volatilidad implícita) se construye un
+> **long straddle** sobre SPY, se cubre su delta cada día con el ETF, se compara el P&L **expuesto frente al
+> cubierto**, se mide cuánto cuesta ejecutar las dos patas por separado (**riesgo de legging**) y se discute qué
+> cambiaría con opciones sobre **SPX**.
 
-2. **Versión Delta-Hedged del Straddle**
-   - Implementación de delta-hedging diario
-   - Rebalanceo automático usando SPY
-   - Tracking completo de posiciones
+## Resultados
 
-3. **Análisis de P&L Histórico: Expuesta vs Delta-Hedged**
-   - Cálculo exhaustivo de P&L
-   - Descomposición por contribución de griegas
-   - Comparación entre estrategias
+Datos de mercado de IB (cuenta de *paper trading*, con datos diferidos cuando no hay suscripción) y precios
+históricos de SPY. Cifras tomadas de las salidas de `notebook_final.ipynb`.
 
-4. **Backtesting de Estrategias**
-   - Clases LongStraddleStrategy y DeltaHedgedStraddleStrategy
-   - Métricas de performance completas
-   - Generación automática de datos de simulación
+**Volatilidad implícita ATM** (vencimiento 13/02/2026, strike 695 $, T = 0,082 años)
 
-5. **Comparación Estratégica**
-   - Análisis comparativo entre straddle normal y delta-hedged
-   - Métricas y visualizaciones comparativas
+| Método | IV call | IV put |
+|---|---:|---:|
+| Black-Scholes propio (bisección) | 12,96 % | 12,96 % |
+| Modelo de Interactive Brokers (referencia) | 12,68 % | 12,60 % |
 
-6. **Visualizaciones y Resultados**
-   - Gráficos comparativos
-   - Organización de outputs en `outputs/html/`
+**Long straddle ATM a 30 días** (SPY a 694,52 $)
 
----
+| Métrica | Valor |
+|---|---:|
+| Prima total (call 12,69 $ + put 11,14 $) | 23,83 $ |
+| Puntos muertos | 671,17 $ / 718,83 $ |
+| Delta / gamma | 0,059 / 0,0266 |
+| Theta | −0,40 $/día |
+| Vega | 1,58 $ por punto de volatilidad |
 
-## Características Principales
+**Sensibilidad al strike:** el straddle ATM es el más barato (23,85 $) y el de rango de beneficio más estrecho
+(47,71 $); con strikes al ±2 % la prima sube a 26,29–27,28 $ y la delta deja de ser neutral (−0,32 a +0,45).
 
-### Funcionalidades Implementadas
+**Riesgo de legging** (coste de entrada frente a la orden combo de 23,82 $)
 
-- **Conexión a Interactive Brokers** con manejo robusto de errores y fallback a yfinance
-- **Implementación propia de Black-Scholes** con cálculo completo de todas las griegas (Delta, Gamma, Theta, Vega, Rho)
-- **Análisis de volatilidad implícita** con visualización de volatility smiles y surfaces
-- **Construcción y análisis de Long Straddle** con funciones para construir straddles ATM
-- **Delta hedging profesional** con simulación histórica y rebalanceo diario usando SPY
-- **Backtesting completo** con clases para estrategias normales y delta-hedged
-- **Análisis exhaustivo de P&L** con descomposición por contribución de griegas
-- **Organización de outputs** con todos los archivos HTML en `outputs/html/` organizados por categoría
+| Escenario entre la primera y la segunda pata | Coste | Diferencia |
+|---|---:|---:|
+| SPY +0,5 % | 21,90 $ | −8,1 % |
+| SPY −0,5 % | 25,11 $ | +5,4 % |
+| IV +1 punto | 24,21 $ | +1,7 % |
 
-### Estructura de Outputs
+<table>
+<tr>
+<td width="50%"><img src="images/pnl_analysis/legging_cost_impact.png" alt="Impacto del legging en el coste de entrada"><br><sub><b>Legging.</b> Coste total pagado en cada escenario frente a la orden combo (línea azul).</sub></td>
+<td width="50%"><img src="images/pnl_analysis/delta_hedging_comparison.png" alt="Posición de cobertura en SPY y delta del straddle"><br><sub><b>Cobertura delta.</b> Acciones de SPY en cartera y delta del straddle en cada rebalanceo diario (dic. 2025 – ene. 2026).</sub></td>
+</tr>
+</table>
 
+**Claves**
+
+- La implementación propia de Black-Scholes reproduce la volatilidad implícita de IB con unas décimas de diferencia
+  (12,96 % frente a 12,6–12,7 %) y griegas muy parecidas (delta de la call 0,542 frente a 0,536).
+- El straddle es una apuesta a movimiento: necesita que SPY se mueva más de un 3,4–3,5 % antes del vencimiento y pierde
+  unos 0,40 $ al día por theta.
+- En el ejemplo histórico (20 sesiones hasta el vencimiento) el straddle expuesto pierde 23,52 $, casi toda la prima;
+  la versión cubierta, con la contabilidad del notebook, acaba en −851,74 $. Esa contabilidad (incluido el flujo de
+  caja de las acciones) da métricas poco coherentes, así que la comparación debe leerse con cautela.
+- Ejecutar por patas puede abaratar o encarecer la entrada según hacia dónde se mueva el mercado: el riesgo es
+  asimétrico y se evita con una orden combo.
+- La neutralización de delta con calls OTM vendidas (sección 5) queda planteada pero, con los parámetros usados, el
+  número de contratos redondea a cero y no modifica las griegas.
+
+Proyecto académico: los análisis son ilustrativos y no constituyen una recomendación de inversión.
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+    A["Interactive Brokers<br/>(o yfinance)"] --> B["Cadenas de opciones<br/>SPY"]
+    B --> C["Black-Scholes propio<br/>precio, griegas,<br/>IV por bisección"]
+    C --> D["Smiles y superficie<br/>de volatilidad"]
+    C --> E["Long straddle ATM<br/>payoff, sensibilidad"]
+    E --> F["Cobertura delta diaria<br/>con SPY"]
+    F --> G["P&L expuesto<br/>vs cubierto"]
+    E --> H["Combo vs patas<br/>sueltas (legging)"]
 ```
-outputs/
-├── html/
-│   ├── volatility_smiles/     # Gráficos de volatility smiles
-│   ├── greeks/                 # Análisis de griegas
-│   ├── volatility_surfaces/    # Superficies de volatilidad 3D
-│   ├── historical_analysis/    # Análisis histórico
-│   └── simulations/            # Resultados de backtesting
-└── csv/
-    ├── option_chains/          # Cadenas de opciones
-    └── results/                # Resultados de análisis
 
-images/
-├── straddle_payoff.png         # Payoff del straddle
-├── straddle_sensibilidad_strikes.png
-└── pnl_analysis/               # Análisis de P&L
-```
+1. **Base de clase (`EJERCICIO_MIAX_2025.ipynb`):** conexión a IB con `ib_insync`, contratos y cadenas de opciones de
+   SPY, `bs_price`, `bs_greeks_manual`, `implied_vol_bisect`, smiles, superficie de volatilidad, evolución histórica
+   de una opción y simulación de órdenes con cobertura.
+2. **Straddle:** `construir_long_straddle` elige el strike ATM, valora call y put con Black-Scholes y calcula griegas y
+   puntos muertos; se analiza la sensibilidad a strikes entre ATM−2 % y ATM+2 %.
+3. **Cobertura delta:** `aplicar_delta_hedge` recalcula la delta cada día y compra o vende SPY para neutralizarla;
+   las clases `LongStraddleStrategy` y `DeltaHedgedStraddleStrategy` hacen el *backtest* sobre datos simulados.
+4. **P&L:** `calcular_pnl_sin_hedge` y `calcular_pnl_con_hedge` valoran la posición cada día y descomponen el P&L por
+   griegas (aproximación de Taylor); `comparar_estrategias` resume métricas y escenarios.
+5. **Ejecución:** `simular_ejecuciones` compara la orden combo con las patas sueltas en varios escenarios de precio y
+   volatilidad.
+6. **Reflexión SPY vs SPX:** tamaño del contrato, liquidación en efectivo, estilo europeo frente a americano,
+   dividendos y fiscalidad.
 
----
-
-## Instalación Rápida
-
-### Requisitos
-
-- Python 3.8 o superior
-- Interactive Brokers TWS o IB Gateway (opcional, para datos reales)
-
-### Pasos de Instalación
+## Reproducir
 
 ```bash
-# 1. Crear entorno virtual (recomendado)
 python -m venv venv
-
-# Windows
-venv\Scripts\activate
-
-# Linux/Mac
-source venv/bin/activate
-
-# 2. Instalar dependencias
+source venv/bin/activate        # en Windows: venv\Scripts\activate
 pip install -r requirements.txt
-
-# 3. Verificar instalación
-python -c "import numpy, pandas, scipy, matplotlib, seaborn, plotly; print('OK')"
+jupyter notebook notebook_final.ipynb
 ```
 
-### Configurar Interactive Brokers (Opcional)
+- `notebook_final.ipynb` es autónomo y contiene toda la información final; puede cargar las funciones del notebook de
+  clase o ejecutarse en el mismo kernel que `EJERCICIO_MIAX_2025.ipynb`.
+- **Interactive Brokers (opcional):** TWS o IB Gateway con la API activada (*Enable ActiveX and Socket Clients*) y el
+  puerto 7497 para *paper trading*. Sin IB, el notebook recurre a yfinance o a datos simulados.
+- Los gráficos interactivos se guardan en `outputs/html/` y las figuras estáticas en `images/`.
 
-1. Descarga e instala [TWS](https://www.interactivebrokers.com/en/index.php?f=16042) o [IB Gateway](https://www.interactivebrokers.com/en/index.php?f=16457)
-2. Configura el puerto API (por defecto: 7497 para paper trading)
-3. Habilita "Enable ActiveX and Socket Clients" en Configuración → API
+## Estructura
 
-> **Nota**: Si no tienes acceso a IB, el sistema funcionará en modo simulación con datos sintéticos realistas.
+```
+derivatives-pricing/
+├── notebook_final.ipynb               # notebook final: todos los objetivos y resultados
+├── EJERCICIO_MIAX_2025.ipynb          # notebook base de clase (IB, Black-Scholes, griegas, IV)
+├── tests/
+│   ├── notebook_principal.ipynb       # versiones de trabajo del notebook
+│   └── notebook_principal_yf.ipynb    # variante con datos de yfinance
+├── images/                            # payoff, sensibilidad, cobertura con opciones
+│   ├── greeks_evolution/              # evolución histórica de griegas
+│   └── pnl_analysis/                  # P&L, cobertura, drawdown, legging
+├── outputs/html/                      # gráficos interactivos (Plotly)
+│   ├── volatility_smiles/
+│   ├── volatility_surfaces/
+│   ├── greeks/
+│   ├── historical_analysis/
+│   └── simulations/
+├── requirements.txt
+└── LICENSE
+```
 
----
+## Créditos y licencia
 
-## Uso
+Óscar Romero Quincoces. El notebook `EJERCICIO_MIAX_2025.ipynb` es el código base del profesor del máster MIAX y se
+conserva sin cambios. Licencia MIT.
 
-### Ejecutar el Notebook Final
+<details>
+<summary>Notas de la entrega</summary>
 
-**Importante**: El `notebook_final.ipynb` es completamente autónomo e incluye todas las funciones necesarias. **Este es el notebook que contiene toda la información final y actualizada**. Puede ejecutarse independientemente o en el mismo kernel donde se ejecutó el notebook del profesor.
+**Notebooks.** El proyecto se compone de dos notebooks principales: `EJERCICIO_MIAX_2025.ipynb`, el notebook del
+profesor con la implementación base (conexión a Interactive Brokers, Black-Scholes, griegas y volatilidad implícita,
+volatility smiles y surfaces), y `notebook_final.ipynb`, que contiene toda la información final: long straddle,
+delta-hedging, backtesting, análisis de P&L histórico, simulación de ejecuciones (combo frente a patas sueltas),
+riesgo de legging y reflexión técnica SPY frente a SPX.
 
----
-
-## Objetivos Implementados
-
-### Del Código Original (EJERCICIO_MIAX_2025.ipynb)
+**Objetivos del código original.**
 
 1. Conexión a Interactive Brokers desde Python
 2. Definir contratos de opciones sobre SPY y obtener cadenas
-3. Estimación de volatilidad implícita (método bisección)
+3. Estimación de volatilidad implícita (método de bisección)
 4. Visualización de volatility smiles y surfaces
 5. Cálculo de griegas (Delta, Gamma, Theta, Vega, Rho)
 
-### Extensiones en notebook_final.ipynb
+**Extensiones en `notebook_final.ipynb`.**
 
-1. **Análisis de sensibilidad de Long Straddle** a diferentes strikes (ATM-2% a ATM+2%)
-2. **Backtesting de estrategias** con clase LongStraddleStrategy
-3. **Delta-hedging profesional** con función aplicar_delta_hedge y clase DeltaHedgedStraddleStrategy
-4. **Análisis exhaustivo de P&L** con funciones calcular_pnl_sin_hedge y calcular_pnl_con_hedge
-5. **Comparación estratégica** entre straddle normal y delta-hedged
-6. **Simulación de ejecuciones** (Combo vs Patas Sueltas) con análisis de riesgo de legging
-7. **Reflexión técnica** sobre diferencias entre SPY y SPX
+1. Análisis de sensibilidad del long straddle a diferentes strikes (ATM−2 % a ATM+2 %)
+2. Backtesting de estrategias con la clase `LongStraddleStrategy`
+3. Delta-hedging con la función `aplicar_delta_hedge` y la clase `DeltaHedgedStraddleStrategy`
+4. Análisis de P&L con `calcular_pnl_sin_hedge` y `calcular_pnl_con_hedge`
+5. Comparación estratégica entre straddle normal y delta-hedged
+6. Simulación de ejecuciones (combo frente a patas sueltas) con análisis de riesgo de legging
+7. Reflexión técnica sobre las diferencias entre SPY y SPX
 
----
+**Principios de integración.**
 
-## Principios de Integración
+1. **Preservar:** todo el código original se mantiene intacto.
+2. **Reutilizar:** las funciones existentes se usan en lugar de reescribirlas.
+3. **Extender:** las nuevas funcionalidades se añaden sin modificar las existentes.
+4. **Consistencia:** se mantiene la nomenclatura original (`S`, `K`, `T`, `r`, `q`, `sigma`).
+5. **Documentar:** cada sección nueva explica qué reutiliza del código original.
 
-1. **PRESERVAR**: Todo el código original se mantiene intacto
-2. **REUTILIZAR**: Las funciones existentes se usan en lugar de reescribirlas
-3. **EXTENDER**: Nuevas funcionalidades se añaden sin modificar las existentes
-4. **CONSISTENCIA**: Nomenclatura original se mantiene (`S`, `K`, `T`, `r`, `q`, `sigma`)
-5. **DOCUMENTAR**: Cada sección nueva explica qué reutiliza del código original
+**Aprendizajes principales.**
 
----
+- **Reutilización de código:** las funciones originales (`bs_price`, `bs_greeks_manual`) son robustas y garantizan
+  coherencia.
+- **Delta hedging:** transforma el straddle de apuesta direccional en apuesta pura sobre volatilidad.
+- **Análisis de sensibilidad:** los straddles ATM ofrecen el mejor equilibrio entre coste y sensibilidad.
+- **Backtesting:** la generación de datos de simulación permite validar estrategias sin datos históricos.
+- **Descomposición de P&L:** el análisis por contribución de griegas permite entender qué factores pesan más en el
+  resultado.
 
-## Estructura del Proyecto
+**Corrección respecto al README anterior.** Las carpetas `outputs/csv/` e `images/volatility_surfaces/` que se citaban
+no existen en el repositorio; las superficies de volatilidad están en `outputs/html/volatility_surfaces/`.
 
-```
-TAREA_DERIVADOS/
-├── EJERCICIO_MIAX_2025.ipynb      # Notebook del profesor (código base)
-├── notebook_final.ipynb            # Notebook final con toda la información completa 
-├── requirements.txt                # Dependencias del proyecto
-├── README.md                       # Este archivo
-├── images/                         # Imágenes y gráficos
-│   ├── straddle_payoff.png
-│   ├── pnl_analysis/
-│   └── volatility_surfaces/
-└── outputs/                        # Resultados organizados
-    ├── html/                       # Gráficos HTML interactivos
-    └── csv/                        # Datos en formato CSV
-```
-
----
-
-## Aprendizajes Principales
-
-- **Reutilización de código**: Las funciones del código original (bs_price, bs_greeks_manual) son robustas y garantizan coherencia
-- **Delta Hedging**: Transforma el straddle de apuesta direccional en apuesta pura sobre volatilidad
-- **Análisis de sensibilidad**: Los straddles ATM ofrecen el mejor balance entre coste y sensibilidad
-- **Backtesting**: La generación de datos de simulación permite validar estrategias sin datos históricos
-- **Descomposición de P&L**: El análisis por contribución de griegas permite entender qué factores contribuyen más al resultado.
-
----
+</details>
