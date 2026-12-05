@@ -8,7 +8,7 @@
 ![Jupyter](https://img.shields.io/badge/Jupyter-notebooks-F37626?logo=jupyter&logoColor=white)
 ![Estado](https://img.shields.io/badge/estado-entregado-2B6CB0)
 
-Máster MIAX · Derivados · Enero 2026<br>
+Máster MIAX · Derivados<br>
 Óscar Romero Quincoces
 
 [**Notebook final**](notebook_final.ipynb) · [Notebook base de clase](EJERCICIO_MIAX_2025.ipynb)
